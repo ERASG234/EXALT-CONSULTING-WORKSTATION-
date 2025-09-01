@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exalt Consulting - Document Repository</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .file-drop-zone {
+            transition: all 0.3s ease;
+        }
+        .file-drop-zone.dragover {
+            background-color: #f0f0ff;
+            border-color: #5D5CDE;
+        }
+        .dark .file-drop-zone.dragover {
+            background-color: #2a2a3a;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-50">
+        <div class="max-w-md w-full mx-4">
+            <div class="bg-white dark:bg-gray-800 shadow-2xl rounded-lg p-8 border border-gray-200 dark:border-gray-700">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-building text-white text-2xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Exalt Consulting</h1>
+                    <p class="text-gray-600 dark:text-gray-400 mt-2">Document Repository</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Access Code
+                        </label>
+                        <input 
+                            type="password" 
+                            id="passwordInput"
+                            class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            placeholder="Enter your access code"
+                            required
+                        >
+                    </div>
+                    
+                    <button 
+                        type="submit"
+                        class="w-full bg-primary hover:bg-primary-dark text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200"
+                    >
+                        <i class="fas fa-unlock mr-2"></i>
+                        Access Repository
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Authorized personnel only
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-building text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900 dark:text-white">Exalt Consulting</h1>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Document Repository</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">Erasmus Gwidza</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Analyst</p>
+                        </div>
+                        <button 
+                            onclick="logout()"
+                            class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                            title="Logout"
+                        >
+                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-alt text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Documents</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white" id="totalFiles">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-excel text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Excel Files</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white" id="excelFiles">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-word text-purple-600 dark:text-purple-400 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Word Documents</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white" id="wordFiles">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Upload Documents</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Upload your Word and Excel files</p>
+                </div>
+                
+                <div class="p-6">
+                    <div 
+                        id="dropZone"
+                        class="file-drop-zone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-primary transition-colors duration-200"
+                    >
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 dark:text-gray-500 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Drop files here or click to browse</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Supports .docx, .doc, .xlsx, .xls files</p>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            class="hidden" 
+                            multiple 
+                            accept=".doc,.docx,.xls,.xlsx"
+                        >
+                        <button 
+                            onclick="document.getElementById('fileInput').click()"
+                            class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200"
+                        >
+                            Select Files
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files List -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Your Documents</h2>
+                        <div class="flex space-x-2">
+                            <button 
+                                onclick="filterFiles('all')"
+                                class="filter-btn active px-3 py-1 rounded-lg text-sm font-medium bg-primary text-white"
+                                data-filter="all"
+                            >
+                                All
+                            </button>
+                            <button 
+                                onclick="filterFiles('word')"
+                                class="filter-btn px-3 py-1 rounded-lg text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                                data-filter="word"
+                            >
+                                Word
+                            </button>
+                            <button 
+                                onclick="filterFiles('excel')"
+                                class="filter-btn px-3 py-1 rounded-lg text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                                data-filter="excel"
+                            >
+                                Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="filesList" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-folder-open text-4xl mb-4"></i>
+                        <p>No documents uploaded yet</p>
+                        <p class="text-sm mt-2">Start by uploading your first document above</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Modal for Notifications -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+            <div class="text-center">
+                <div id="modalIcon" class="w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center"></div>
+                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900 dark:text-white mb-2"></h3>
+                <p id="modalMessage" class="text-gray-600 dark:text-gray-400 mb-4"></p>
+                <button 
+                    onclick="closeModal()"
+                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
+                >
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Repository state
+        let files = [];
+        let isAuthenticated = false;
+        const CORRECT_PASSWORD = 'ExaltConsulting2024'; // Change this to your desired password
+
+        // Authentication
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('passwordInput').value;
+            
+            if (password === CORRECT_PASSWORD) {
+                isAuthenticated = true;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                showNotification('success', 'Access Granted', 'Welcome to your document repository, Erasmus!');
+            } else {
+                showNotification('error', 'Access Denied', 'Invalid access code. Please try again.');
+                document.getElementById('passwordInput').value = '';
+            }
+        });
+
+        function logout() {
+            isAuthenticated = false;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            showNotification('info', 'Logged Out', 'You have been safely logged out.');
+        }
+
+        // File upload functionality
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(fileList) {
+            for (let file of fileList) {
+                if (isValidFile(file)) {
+                    addFile(file);
+                } else {
+                    showNotification('error', 'Invalid File', `${file.name} is not a supported file type.`);
+                }
+            }
+            updateStats();
+            renderFiles();
+        }
+
+        function isValidFile(file) {
+            const validTypes = [
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/vnd.ms-excel'
+            ];
+            const validExtensions = ['.doc', '.docx', '.xls', '.xlsx'];
+            return validTypes.includes(file.type) || validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+        }
+
+        function addFile(file) {
+            const fileObj = {
+                id: Date.now() + Math.random(),
+                name: file.name,
+                size: file.size,
+                type: getFileType(file.name),
+                uploadDate: new Date().toLocaleDateString(),
+                file: file
+            };
+            files.push(fileObj);
+            showNotification('success', 'File Uploaded', `${file.name} has been added to your repository.`);
+        }
+
+        function getFileType(filename) {
+            const ext = filename.toLowerCase().split('.').pop();
+            if (ext === 'doc' || ext === 'docx') return 'word';
+            if (ext === 'xls' || ext === 'xlsx') return 'excel';
+            return 'other';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function updateStats() {
+            const totalFiles = files.length;
+            const excelFiles = files.filter(f => f.type === 'excel').length;
+            const wordFiles = files.filter(f => f.type === 'word').length;
+
+            document.getElementById('totalFiles').textContent = totalFiles;
+            document.getElementById('excelFiles').textContent = excelFiles;
+            document.getElementById('wordFiles').textContent = wordFiles;
+        }
+
+        function renderFiles() {
+            const filesList = document.getElementById('filesList');
+            
+            if (files.length === 0) {
+                filesList.innerHTML = `
+                    <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-folder-open text-4xl mb-4"></i>
+                        <p>No documents uploaded yet</p>
+                        <p class="text-sm mt-2">Start by uploading your first document above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filesList.innerHTML = files.map(file => `
+                <div class="file-item p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" data-type="${file.type}">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center ${file.type === 'word' ? 'bg-blue-100 dark:bg-blue-900' : 'bg-green-100 dark:bg-green-900'}">
+                                <i class="fas ${file.type === 'word' ? 'fa-file-word text-blue-600 dark:text-blue-400' : 'fa-file-excel text-green-600 dark:text-green-400'}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-900 dark:text-white">${file.name}</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">${formatFileSize(file.size)} • Uploaded ${file.uploadDate}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button 
+                                onclick="downloadFile(${file.id})"
+                                class="p-2 text-gray-400 hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                                title="Download"
+                            >
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button 
+                                onclick="deleteFile(${file.id})"
+                                class="p-2 text-gray-400 hover:text-red-500 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                                title="Delete"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadFile(fileId) {
+            const file = files.find(f => f.id === fileId);
+            if (file) {
+                const url = URL.createObjectURL(file.file);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showNotification('success', 'Download Started', `${file.name} is being downloaded.`);
+            }
+        }
+
+        function deleteFile(fileId) {
+            const file = files.find(f => f.id === fileId);
+            if (file) {
+                showConfirmDialog(
+                    `Are you sure you want to delete "${file.name}"?`,
+                    () => {
+                        files = files.filter(f => f.id !== fileId);
+                        updateStats();
+                        renderFiles();
+                        showNotification('success', 'File Deleted', `${file.name} has been removed from your repository.`);
+                    }
+                );
+            }
+        }
+
+        function filterFiles(type) {
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+            
+            const activeBtn = document.querySelector(`[data-filter="${type}"]`);
+            activeBtn.classList.add('active', 'bg-primary', 'text-white');
+            activeBtn.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+
+            // Filter files
+            const fileItems = document.querySelectorAll('.file-item');
+            fileItems.forEach(item => {
+                if (type === 'all' || item.dataset.type === type) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Custom notification system
+        function showNotification(type, title, message) {
+            const modal = document.getElementById('modal');
+            const icon = document.getElementById('modalIcon');
+            const titleEl = document.getElementById('modalTitle');
+            const messageEl = document.getElementById('modalMessage');
+
+            // Set icon and colors based on type
+            if (type === 'success') {
+                icon.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-green-100 dark:bg-green-900';
+                icon.innerHTML = '<i class="fas fa-check text-green-600 dark:text-green-400 text-xl"></i>';
+            } else if (type === 'error') {
+                icon.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-red-100 dark:bg-red-900';
+                icon.innerHTML = '<i class="fas fa-times text-red-600 dark:text-red-400 text-xl"></i>';
+            } else {
+                icon.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-blue-100 dark:bg-blue-900';
+                icon.innerHTML = '<i class="fas fa-info text-blue-600 dark:text-blue-400 text-xl"></i>';
+            }
+
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <div class="text-center">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-yellow-100 dark:bg-yellow-900">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Confirm Action</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">${message}</p>
+                        <div class="flex justify-center space-x-3">
+                            <button 
+                                onclick="this.closest('.fixed').remove()"
+                                class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                onclick="this.closest('.fixed').remove(); (${onConfirm.toString()})()"
+                                class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded-lg transition-colors"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
